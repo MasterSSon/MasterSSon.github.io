@@ -689,14 +689,13 @@ P.push({id:'hipoteka', slug:'kalkulator-i-harmonogram-kredytu-hipotecznego-ze-zm
 
 /* ===== Ryczałt, liniowy czy skala (2027) ===== */
 const MINWYN27 = 4950, PRZECWYN_ZDR = 9420, LIMLIN = 14100;
-const SKALE = [['nowa','12% / 24% / 32% (progi 130 i 150 tys.)'],['stara','12% / 32% (próg 120 tys.)']];
 P.push({id:'forma-podatkowa', slug:'ryczalt-podatek-liniowy-czy-skala-co-sie-bardziej-oplaca-w-2026-roku-excel-24m', name:'Ryczałt, podatek liniowy czy skala — co się bardziej opłaca w 2027', price:35, cat:'podatki', file:'Kalkulator_forma_podatkowa_2027.xlsx',
-  short:'Trzy formy opodatkowania naraz, na kwotach 2027 i z wyborem nowej skali PIT — która daje więcej na rękę.',
+  short:'Trzy formy opodatkowania naraz, na kwotach 2027 — która daje więcej na rękę.',
   lead:'Zmień przychód, koszty albo stawkę ryczałtu. Składka zdrowotna, podatek i to, co zostaje na rękę, przeliczą się dla wszystkich trzech form naraz.',
-  mini:[['Ryczałt','98 277 zł'],['Liniowy','98 123 zł'],['Skala','103 640 zł']],
-  full:['Porównanie ryczałtu, liniowego (19%) i skali na Twoim przychodzie i kosztach, z nową skalą PIT 2027 (12/24/32%) albo starą (12/32%)', 'Poprawnie policzona składka zdrowotna dla każdej formy, z progami ryczałtu 60/100/300 tys. zł', 'Minimum na liniowym i skali, limit odliczenia na liniowym, odliczenie 50% na ryczałcie', 'Ściągawka ze stawkami ryczałtu dla różnych działalności', 'Wynik: ile zostaje na rękę rocznie i miesięcznie, z wykresem i wskazaniem najkorzystniejszej formy'],
+  mini:[['Ryczałt','98 277 zł'],['Liniowy','98 123 zł'],['Skala','102 040 zł']],
+  full:['Porównanie ryczałtu, liniowego (19%) i skali na Twoim przychodzie i kosztach, według skali PIT obowiązującej w 2027 (12/32%)', 'Poprawnie policzona składka zdrowotna dla każdej formy, z progami ryczałtu 60/100/300 tys. zł', 'Minimum na liniowym i skali, limit odliczenia na liniowym, odliczenie 50% na ryczałcie', 'Ściągawka ze stawkami ryczałtu dla różnych działalności', 'Wynik: ile zostaje na rękę rocznie i miesięcznie, z wykresem i wskazaniem najkorzystniejszej formy'],
   limits:['Kwoty 2027 ustawione na stałe (w pełnej wersji edytowalne)', 'Bez zapisu i kopiowania wyników'],
-  init:() => ({przychod:180000, koszty:40000, stawka:'0.12', spol:12000, odlicz:true, skala:'nowa'}),
+  init:() => ({przychod:180000, koszty:40000, stawka:'0.12', spol:12000, odlicz:true}),
   sheets:[{name:'Porównanie', render(s, c){
     const dochod = () => s.przychod - s.koszty;
     const zdrR = () => { const b = s.przychod<=60000?0.6:(s.przychod<=300000?1:1.8); return b*PRZECWYN_ZDR*0.09*12; };
@@ -707,9 +706,7 @@ P.push({id:'forma-podatkowa', slug:'ryczalt-podatek-liniowy-czy-skala-co-sie-bar
     const podstL = () => Math.max(0, dochod() - s.spol - Math.min(zdrL(), LIMLIN));
     const podatL = () => 0.19*podstL();
     const podstS = () => Math.max(0, dochod() - s.spol);
-    const podatS = () => { const x = podstS(); if (x <= 30000) return 0;
-      if (s.skala === 'stara') return x <= 120000 ? 0.12*(x-30000) : 10800 + 0.32*(x-120000);
-      return x <= 130000 ? 0.12*(x-30000) : x <= 150000 ? 12000 + 0.24*(x-130000) : 16800 + 0.32*(x-150000); };
+    const podatS = () => { const x = podstS(); return x <= 30000 ? 0 : x <= 120000 ? 0.12*(x-30000) : 10800 + 0.32*(x-120000); };
     const netR = () => s.przychod - s.koszty - s.spol - zdrR() - podatR();
     const netL = () => s.przychod - s.koszty - s.spol - zdrL() - podatL();
     const netS = () => s.przychod - s.koszty - s.spol - zdrS() - podatS();
@@ -723,10 +720,10 @@ P.push({id:'forma-podatkowa', slug:'ryczalt-podatek-liniowy-czy-skala-co-sie-bar
     return [h('div', {class:'cols2'},
       blk('Dane wejściowe', null, xl({cols:[{label:'Parametr'},{label:'Wartość',r:1}], rows:[
         [T('Roczny przychód (zł)'), c.num(s,'przychod')], [T('Roczne koszty (zł)'), c.num(s,'koszty')], [T('Stawka ryczałtu'), c.sel(s,'stawka',RATES)],
-        [T('Roczne składki społeczne, bez zdrowotnej (zł)'), c.num(s,'spol')], [T('Odliczasz 50% zdrowotnej od przychodu (ryczałt)?'), c.chk(s,'odlicz')], [T('Skala PIT w 2027'), c.sel(s,'skala',SKALE)]]})),
+        [T('Roczne składki społeczne, bez zdrowotnej (zł)'), c.num(s,'spol')], [T('Odliczasz 50% zdrowotnej od przychodu (ryczałt)?'), c.chk(s,'odlicz')]]})),
       blk('Najkorzystniejsza forma', 'Przy wpisanych danych', xl({cols:[{label:'Wynik'}], rows:[[c.out(()=>({t:best(), c:'good'}))]]}))),
       blk('Ryczałt vs liniowy vs skala', null, xl({cols:[{label:''},{label:'Ryczałt',r:1},{label:'Liniowy (19%)',r:1},{label:'Skala',r:1}], rows})),
-      h('p', {class:'legend'}, 'Minimalne wynagrodzenie 2027: 4 950 zł, więc minimalna składka zdrowotna na liniowym i skali to 445,50 zł miesięcznie (od lutego 2027). Nowa skala PIT (12% do 130 tys., 24% do 150 tys., 32% powyżej) przeszła Sejm i Senat i czeka na decyzję Prezydenta do 27.11.2026, dlatego możesz przełączyć na starą. Przeciętne wynagrodzenie do składki ryczałtu (9 420 zł) i limit odliczenia na liniowym (14 100 zł) to kwoty 2026, nowe ogłosi GUS i MF w styczniu 2027. W pełnej wersji wszystkie kwoty edytujesz.')];
+      h('p', {class:'legend'}, 'Minimalne wynagrodzenie 2027: 4 950 zł, więc minimalna składka zdrowotna na liniowym i skali to 445,50 zł miesięcznie (od lutego 2027). Skala PIT w 2027 zostaje bez zmian: 12% do 120 tys. zł i 32% powyżej (nową skalę 12/24/32% Prezydent zawetował 27.11.2026). Przeciętne wynagrodzenie do składki ryczałtu (9 420 zł) i limit odliczenia na liniowym (14 100 zł) to kwoty 2026, nowe ogłosi GUS i MF w styczniu 2027. W pełnej wersji wszystkie kwoty edytujesz.')];
   }}]
 });
 
